@@ -31,7 +31,7 @@ def main():
         launch("streamlit", "run", "dashboard.py", "--server.address=0.0.0.0",
                "--server.port=" + os.getenv("PORT", "8501"), "--server.headless=true",
                "--browser.gatherUsageStats=false")
-        env = dict(os.environ, KAFKA_HEAP_OPTS="-Xms64m -Xmx120m",
+        env = dict(os.environ, LOG_DIR="/var/lib/shuttle/logs", KAFKA_HEAP_OPTS="-Xms64m -Xmx120m",
                    KAFKA_JVM_PERFORMANCE_OPTS="-server -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Xss512k")
         subprocess.run(
             [KAFKA / "kafka-storage.sh", "format", "--ignore-formatted",
