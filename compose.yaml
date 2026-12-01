@@ -1,0 +1,56 @@
+services:
+  kafka:
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms192m -Xmx384m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  producer: &pipeline
+    build: .
+    init: true
+    restart: on-failure
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DB_PATH: /data/shuttles.sqlite
+      EVENT_INTERVAL: ${EVENT_INTERVAL:-1}
+    volumes:
+      - shuttle-data:/data
+    depends_on:
+      kafka:
+        condition: service_healthy
+    command: ["python", "producer.py"]
+
+  archive:
+    <<: *pipeline
+    command: ["python", "consumer.py", "archive"]
+
+  analytics:
+    <<: *pipeline
+    command: ["python", "consumer.py", "analytics"]
+
+  dashboard:
+    <<: *pipeline
+    command: ["streamlit", "run", "dashboard.py", "--server.address=0.0.0.0", "--server.headless=true"]
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8503}:8501"
+
+volumes:
+  kafka-data:
+  shuttle-data:

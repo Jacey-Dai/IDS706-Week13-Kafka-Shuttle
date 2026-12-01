@@ -1,0 +1,4 @@
+confluent-kafka==2.11.1
+streamlit==1.49.1
+pandas==2.3.2
+altair==5.5.0
