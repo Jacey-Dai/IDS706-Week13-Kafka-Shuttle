@@ -1,6 +1,6 @@
 # Campus Shuttle Watch
 
-**[Open the live Streamlit dashboard](https://advertiser-lang-pirates-davidson.trycloudflare.com)** · Temporary public demo. The link depends on the running Docker stack and tunnel on the host.
+**[Open the live Streamlit dashboard on Render](https://ids706-kafka-shuttle.onrender.com)**
 
 ## Story
 
@@ -76,4 +76,4 @@ docker build -f Dockerfile.hosted -t shuttle-hosted .
 docker run --rm --init -p 127.0.0.1:8504:8501 shuttle-hosted
 ```
 
-Open [localhost:8504](http://localhost:8504). Hosted data resets when an ephemeral container is replaced.
+Open [localhost:8504](http://localhost:8504). The public demo runs on a Render Free web service. Render wakes the service when a visitor opens the link after idle shutdown. Allow time for the simulator and Kafka to start. Hosted data resets when an ephemeral container is replaced.
